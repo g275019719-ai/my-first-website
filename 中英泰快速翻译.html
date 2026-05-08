@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>三语对照翻译 · 中英泰互译 | 发音/音标/拼音 | 利用英语检查准确性</title>
+    <!-- 拼音库 pinyin-pro -->
+    <script src="https://unpkg.com/pinyin-pro@3.19.6/dist/index.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e2edf5 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans Thai', 'Noto Sans CJK SC', 'Arial', sans-serif;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .card {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.96);
+            border-radius: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            padding: 28px 32px 40px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #1A5D7A, #0F3B4F);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sub {
+            color: #2c6e8f;
+            margin-bottom: 20px;
+            border-left: 4px solid #f5b042;
+            padding-left: 16px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .translator-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 25px;
+        }
+
+        .lang-panel {
+            background: #FCFEF9;
+            border-radius: 32px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #DCEAF2;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .lang-header {
+            background: #EFF5FA;
+            padding: 12px 18px;
+            font-weight: 700;
+            font-size: 1rem;
+            border-bottom: 2px solid #CDE1EC;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .lang-badge {
+            background: white;
+            border-radius: 60px;
+            padding: 3px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1f6e8c;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            border: none;
+            resize: vertical;
+            background: white;
+            color: #1A3E50;
+            line-height: 1.45;
+            outline: none;
+        }
+        textarea:focus {
+            background: #FEFCF0;
+        }
+
+        .pronunciation-area {
+            background: #F8FBFD;
+            border-top: 1px solid #E2EEF6;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-bottom: 1px solid #E7F0F5;
+            min-height: 75px;
+        }
+        .pronunciation-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .pronunciation-label {
+            font-weight: 700;
+            background: #E9F0F5;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+        }
+        .pronunciation-text {
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+            word-break: break-word;
+            flex: 1;
+            line-height: 1.45;
+            background: #ffffffaa;
+            padding: 4px 8px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+        }
+        .char-count {
+            padding: 6px 16px;
+            font-size: 0.7rem;
+            color: #5F8DA0;
+            background: #F5F9FC;
+            text-align: right;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .action-btn {
+            background: #E9F0F5;
+            border: none;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #1f6e8c;
+            transition: 0.2s;
+        }
+        .action-btn:hover {
+            background: #d0e2ed;
+        }
+        .audio-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 40px;
+            color: #1f6e8c;
+        }
+        .audio-btn:hover {
+            background: #e3f0f5;
+        }
+
+        .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            margin: 15px 0 18px;
+        }
+        button {
+            background: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #1f6e8c;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0e5a77;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #F0F4F8;
+            color: #1a5d7a;
+            border: 1px solid #CBDFEA;
+        }
+        .info-note {
+            background: #F0F7FC;
+            border-radius: 28px;
+            padding: 12px 20px;
+            font-size: 0.75rem;
+            color: #2C5A70;
+            border-left: 5px solid #FFB347;
+            margin-top: 16px;
+        }
+        .error-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #D9534F;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 60px;
+            z-index: 1000;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        @media (max-width: 1000px) {
+            .translator-grid { grid-template-columns: 1fr; gap: 18px; }
+            .card { padding: 18px; }
+            .error-toast { white-space: normal; width: 90%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; margin-bottom: 4px;">
+        <h1>🗣️ 三语对照翻译 · 中英泰</h1>
+        <span style="font-size: 0.7rem; background:#E9F0F5; padding:4px 14px; border-radius:60px;">中文 | 英文(中转) | 泰文 | 音标/拼音/罗马音 | 朗读 | Copy</span>
+    </div>
+    <div class="sub">🔊 点击喇叭朗读 · 任意编辑任一语言 → 点击下方按钮自动同步三栏 (利用英语作为桥梁核对翻译准确性)</div>
+
+    <div class="translator-grid">
+        <!-- 中文栏 -->
+        <div class="lang-panel">
+            <div class="lang-header">
+                <span>🇨🇳 中文 · 拼音</span>
+                <span class="lang-badge">声调</span>
+            </div>
+            <textarea id="zhText" placeholder="输入中文... 例如：团队协作效率提升。"></textarea>
+            <div class="pronunciation-area">
+                <div class="pronunciation-row">
+                    <span class="pronunciation-label">拼音</span>
+                    <span class="pronunciation-text" id="zhPinyinDisplay">—</span>
+                </div>
+            </div>
+            <div class="char-count">
+                <span><span id="zhCount">0</span> 字</span>
+                <div>
+                    <button class="action-btn" id="copyZhBtn">📋 Copy</button>
+                    <button class="audio-btn" id="speakZhBtn">🔊 朗读</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 英文栏 (中继桥梁) -->
+        <div class="lang-panel">
+            <div class="lang-header">
+                <span>🇬🇧 英文 · 音标 (中转桥梁)</span>
+                <span class="lang-badge">IPA</span>
+            </div>
+            <textarea id="enText" placeholder="英文中间语言 (用于验证翻译准确性)"></textarea>
+            <div class="pronunciation-area">
+                <div class="pronunciation-row">
+                    <span class="pronunciation-label">音标 (IPA)</span>
+                    <span class="pronunciation-text" id="enIpaDisplay">—</span>
+                </div>
+            </div>
+            <div class="char-count">
+                <span><span id="enCount">0</span> 词</span>
+                <div>
+                    <button class="action-btn" id="copyEnBtn">📋 Copy</button>
+                    <button class="audio-btn" id="speakEnBtn">🔊 朗读</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 泰文栏 -->
+        <div class="lang-panel">
+            <div class="lang-header">
+                <span>🇹🇭 泰文 · 罗马音</span>
+                <span class="lang-badge">皇家转写</span>
+            </div>
+            <textarea id="thText" placeholder="ภาษาไทย (泰文内容)"></textarea>
+            <div class="pronunciation-area">
+                <div class="pronunciation-row">
+                    <span class="pronunciation-label">罗马音</span>
+                    <span class="pronunciation-text" id="thRomDisplay">—</span>
+                </div>
+            </div>
+            <div class="char-count">
+                <span><span id="thCount">0</span> 字符</span>
+                <div>
+                    <button class="action-btn" id="copyThBtn">📋 Copy</button>
+                    <button class="audio-btn" id="speakThBtn">🔊 朗读</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-bar">
+        <button id="syncFromZhBtn" class="btn-primary">🇨🇳 中文 → 英 → 泰 (完整同步)</button>
+        <button id="syncFromEnBtn" class="btn-primary" style="background:#2c7da0;">🇬🇧 英文 → 中 → 泰 (双向同步)</button>
+        <button id="syncFromThBtn" class="btn-primary" style="background:#B5651E;">🇹🇭 泰文 → 英 → 中 (完整同步)</button>
+        <button id="clearAllBtn" class="btn-secondary">🗑️ 清空所有</button>
+        <button id="refreshPronBtn" class="btn-secondary">🔄 刷新音标/拼音</button>
+    </div>
+
+    <div class="info-note">
+        📌 <strong>三语对照翻译 · 中英泰互译</strong><br>
+        • 点击上方任意按钮，将以该语言为源语言，自动翻译生成另外两栏（利用英语作为中转桥梁，便于检查翻译一致性）。<br>
+        • 例如「中文 → 英 → 泰」：先将中文译成英文，再将英文译成泰文，三栏同步更新。<br>
+        • 每个语言区均显示对应发音辅助：<strong>中文拼音、英文IPA音标、泰文罗马音</strong>。支持朗读(Google TTS)和一键复制。<br>
+        • 您也可以手动编辑任意文本框，再点击相应源语言按钮进行对齐翻译。
+    </div>
+</div>
+<div id="errorToast" class="error-toast">✅ 就绪</div>
+
+<script>
+    (function(){
+        // DOM 元素
+        const zhText = document.getElementById('zhText');
+        const enText = document.getElementById('enText');
+        const thText = document.getElementById('thText');
+        const zhCount = document.getElementById('zhCount');
+        const enCount = document.getElementById('enCount');
+        const thCount = document.getElementById('thCount');
+        const zhPinyinSpan = document.getElementById('zhPinyinDisplay');
+        const enIpaSpan = document.getElementById('enIpaDisplay');
+        const thRomSpan = document.getElementById('thRomDisplay');
+        const speakZh = document.getElementById('speakZhBtn');
+        const speakEn = document.getElementById('speakEnBtn');
+        const speakTh = document.getElementById('speakThBtn');
+        const copyZh = document.getElementById('copyZhBtn');
+        const copyEn = document.getElementById('copyEnBtn');
+        const copyTh = document.getElementById('copyThBtn');
+        const syncFromZh = document.getElementById('syncFromZhBtn');
+        const syncFromEn = document.getElementById('syncFromEnBtn');
+        const syncFromTh = document.getElementById('syncFromThBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const refreshBtn = document.getElementById('refreshPronBtn');
+        const toast = document.getElementById('errorToast');
+
+        function showMessage(msg, isErr = false) {
+            toast.innerText = msg;
+            toast.style.backgroundColor = isErr ? '#D9534F' : '#1f6e8c';
+            toast.style.opacity = '1';
+            setTimeout(() => toast.style.opacity = '0', 2200);
+        }
+
+        // 复制功能
+        async function copyText(text, label) {
+            if (!text.trim()) { showMessage(`${label} 内容为空`, true); return; }
+            try {
+                await navigator.clipboard.writeText(text);
+                showMessage(`✅ 已复制 ${label}`, false);
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showMessage(`📋 已复制 ${label}`, false);
+            }
+        }
+        copyZh.addEventListener('click', () => copyText(zhText.value, '中文'));
+        copyEn.addEventListener('click', () => copyText(enText.value, '英文'));
+        copyTh.addEventListener('click', () => copyText(thText.value, '泰文'));
+
+        function updateCounts() {
+            zhCount.innerText = zhText.value.length;
+            enCount.innerText = enText.value.split(/\s+/).filter(w=>w.length).length;
+            thCount.innerText = thText.value.length;
+        }
+        zhText.addEventListener('input', updateCounts);
+        enText.addEventListener('input', updateCounts);
+        thText.addEventListener('input', updateCounts);
+
+        // ========== 发音生成（三语） ==========
+        // 中文拼音
+        async function getChinesePinyin(text) {
+            if (!text.trim()) return "—";
+            if (window.pinyinPro?.pinyin) {
+                const arr = window.pinyinPro.pinyin(text, { toneType: 'symbol', type: 'array' });
+                return arr.join(' ');
+            }
+            return "拼音库加载中...";
+        }
+        // 英文音标
+        const ipaMap = new Map();
+        const commonIpa = {
+            "the": "/ðə/", "and": "/ənd/", "of": "/ʌv/", "to": "/tuː/", "in": "/ɪn/", "for": "/fɔːr/", "is": "/ɪz/",
+            "on": "/ɒn/", "that": "/ðæt/", "this": "/ðɪs/", "with": "/wɪð/", "work": "/wɜːk/", "plan": "/plæn/",
+            "team": "/tiːm/", "efficiency": "/ɪˈfɪʃənsi/", "translation": "/trænzˈleɪʃən/", "pronunciation": "/prəˌnʌnsiˈeɪʃən/",
+            "audio": "/ˈɔːdioʊ/", "language": "/ˈlæŋɡwɪdʒ/", "chinese": "/tʃaɪˈniːz/", "english": "/ˈɪŋɡlɪʃ/", "thai": "/taɪ/",
+            "hello": "/həˈloʊ/", "world": "/wɜːrld/", "example": "/ɪɡˈzæmpəl/", "text": "/tekst/", "copy": "/ˈkɒpi/", "speak": "/spiːk/"
+        };
+        for (let [k,v] of Object.entries(commonIpa)) ipaMap.set(k, v);
+        function getEnglishIpa(word) {
+            const w = word.toLowerCase().replace(/[^a-z]/g, '');
+            if (!w) return '';
+            if (ipaMap.has(w)) return ipaMap.get(w);
+            if (w.length <= 3) return `/${w}/`;
+            return `/${w}/`;
+        }
+        function getEnglishFullIpa(sentence) {
+            if (!sentence.trim()) return "—";
+            const words = sentence.split(/\s+/);
+            return words.map(w => getEnglishIpa(w)).join(' · ');
+        }
+        // 泰语罗马音
+        const thaiRomanMap = {
+            'ก':'k', 'ข':'kh', 'ค':'kh', 'ฆ':'kh', 'ง':'ng', 'จ':'ch', 'ฉ':'ch', 'ช':'ch', 'ซ':'s', 'ฌ':'ch',
+            'ญ':'y', 'ฎ':'d', 'ฏ':'t', 'ฐ':'th', 'ฑ':'th', 'ฒ':'th', 'ณ':'n', 'ด':'d', 'ต':'t', 'ถ':'th',
+            'ท':'th', 'ธ':'th', 'น':'n', 'บ':'b', 'ป':'p', 'ผ':'ph', 'ฝ':'f', 'พ':'ph', 'ฟ':'f', 'ภ':'ph',
+            'ม':'m', 'ย':'y', 'ร':'r', 'ล':'l', 'ว':'w', 'ศ':'s', 'ษ':'s', 'ส':'s', 'ห':'h', 'ฬ':'l',
+            'อ':'o', 'ฮ':'h', 'ะ':'a', 'า':'a', 'ิ':'i', 'ี':'i', 'ึ':'ue', 'ื':'ue', 'ุ':'u', 'ู':'u',
+            'เ':'e', 'แ':'ae', 'โ':'o', 'ใ':'ai', 'ไ':'ai', 'ำ':'am', '่':'`', '้':'^', '๊':'´', '๋':'ˇ',
+            'ฤ':'rue', 'ฦ':'lue', 'ฯ':'p', 'ๅ':'a'
+        };
+        function thaiToRoman(text) {
+            if (!text.trim()) return "—";
+            let res = "";
+            for (let ch of text) {
+                if (thaiRomanMap[ch]) res += thaiRomanMap[ch];
+                else if (/[ก-ฮ]/.test(ch)) res += '?';
+                else if (/\s/.test(ch)) res += ' ';
+                else res += ch;
+            }
+            res = res.replace(/\s+/g, ' ').trim();
+            return res.length > 380 ? res.slice(0,380)+"…" : res;
+        }
+
+        async function updateZhPinyin() { zhPinyinSpan.innerText = await getChinesePinyin(zhText.value); }
+        function updateEnIpa() { enIpaSpan.innerText = getEnglishFullIpa(enText.value); }
+        function updateThRoman() { thRomSpan.innerText = thaiToRoman(thText.value); }
+        function refreshAllPron() { updateZhPinyin(); updateEnIpa(); updateThRoman(); showMessage("发音标注已刷新", false); }
+
+        zhText.addEventListener('input', updateZhPinyin);
+        enText.addEventListener('input', updateEnIpa);
+        thText.addEventListener('input', updateThRoman);
+
+        // Google 翻译 API
+        async function googleTranslate(text, src, tgt) {
+            if (!text.trim()) return "";
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${src}&tl=${tgt}&dt=t&q=${encodeURIComponent(text)}`;
+                const resp = await fetch(url);
+                const data = await resp.json();
+                return data?.[0]?.[0]?.[0] || text;
+            } catch(e) { throw new Error("翻译失败，请联网"); }
+        }
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        // 通用同步函数: 根据源语言文本和目标语言数组进行翻译
+        async function translateChain(sourceLangCode, sourceText, targetList) {
+            // targetList: [{lang, setter}, ...]
+            let currentText = sourceText;
+            let currentLang = sourceLangCode;
+            for (let i = 0; i < targetList.length; i++) {
+                const target = targetList[i];
+                if (!currentText.trim()) break;
+                const translated = await googleTranslate(currentText, currentLang, target.lang);
+                target.setter(translated);
+                currentText = translated;
+                currentLang = target.lang;
+                await delay(280);
+            }
+        }
+
+        // 同步: 中文 -> 英文 -> 泰文
+        async function syncFromChinese() {
+            const src = zhText.value.trim();
+            if (!src) { showMessage("中文内容为空", true); return; }
+            syncButtonsState(true);
+            try {
+                // 中 -> 英
+                const en = await googleTranslate(src, 'zh-CN', 'en');
+                enText.value = en; updateEnIpa();
+                // 英 -> 泰
+                const th = await googleTranslate(en, 'en', 'th');
+                thText.value = th; updateThRoman();
+                showMessage("✅ 中文 → 英文 → 泰文 同步完成", false);
+            } catch(e) { showMessage(e.message, true); }
+            finally { syncButtonsState(false); }
+        }
+
+        // 同步: 英文 -> 中文 + 泰文 (双向展开)
+        async function syncFromEnglish() {
+            const src = enText.value.trim();
+            if (!src) { showMessage("英文内容为空", true); return; }
+            syncButtonsState(true);
+            try {
+                // 英 -> 中
+                const zh = await googleTranslate(src, 'en', 'zh-CN');
+                zhText.value = zh; updateZhPinyin();
+                // 英 -> 泰
+                const th = await googleTranslate(src, 'en', 'th');
+                thText.value = th; updateThRoman();
+                showMessage("✅ 英文 → 中文 + 泰文 同步完成", false);
+            } catch(e) { showMessage(e.message, true); }
+            finally { syncButtonsState(false); }
+        }
+
+        // 同步: 泰文 -> 英文 -> 中文
+        async function syncFromThai() {
+            const src = thText.value.trim();
+            if (!src) { showMessage("泰文内容为空", true); return; }
+            syncButtonsState(true);
+            try {
+                // 泰 -> 英
+                const en = await googleTranslate(src, 'th', 'en');
+                enText.value = en; updateEnIpa();
+                // 英 -> 中
+                const zh = await googleTranslate(en, 'en', 'zh-CN');
+                zhText.value = zh; updateZhPinyin();
+                showMessage("✅ 泰文 → 英文 → 中文 同步完成", false);
+            } catch(e) { showMessage(e.message, true); }
+            finally { syncButtonsState(false); }
+        }
+
+        function syncButtonsState(disabled) {
+            syncFromZh.disabled = disabled;
+            syncFromEn.disabled = disabled;
+            syncFromTh.disabled = disabled;
+        }
+
+        // 朗读
+        async function speak(text, langCode, langName) {
+            if (!text.trim()) { showMessage(`${langName} 无文本`, true); return; }
+            const short = text.length > 400 ? text.slice(0,400)+"…" : text;
+            try {
+                const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(short)}&tl=${langCode}&client=gtx`;
+                const audio = new Audio(url);
+                audio.play().catch(() => showMessage("请允许自动播放", true));
+                showMessage(`🔊 朗读 ${langName}`, false);
+            } catch(e) { showMessage("朗读失败", true); }
+        }
+        speakZh.addEventListener('click', () => speak(zhText.value, 'zh-CN', '中文'));
+        speakEn.addEventListener('click', () => speak(enText.value, 'en', '英文'));
+        speakTh.addEventListener('click', () => speak(thText.value, 'th', '泰文'));
+
+        function clearAll() {
+            zhText.value = "";
+            enText.value = "";
+            thText.value = "";
+            updateCounts();
+            refreshAllPron();
+            showMessage("已清空所有文本", false);
+        }
+
+        // 示例文本引导
+        function setDemo() {
+            if (zhText.value === "" && enText.value === "" && thText.value === "") {
+                zhText.value = "我们的团队协作非常高效，每周工作计划清晰。";
+                updateCounts();
+                setTimeout(() => updateZhPinyin(), 150);
+            }
+        }
+
+        syncFromZh.addEventListener('click', syncFromChinese);
+        syncFromEn.addEventListener('click', syncFromEnglish);
+        syncFromTh.addEventListener('click', syncFromThai);
+        clearAllBtn.addEventListener('click', clearAll);
+        refreshBtn.addEventListener('click', refreshAllPron);
+
+        updateCounts();
+        setDemo();
+        // 等待拼音库
+        let pinyinInterval = setInterval(() => {
+            if (window.pinyinPro?.pinyin) {
+                updateZhPinyin();
+                clearInterval(pinyinInterval);
+            }
+        }, 200);
+        updateEnIpa();
+        updateThRoman();
+    })();
+</script>
+</body>
+</html>
